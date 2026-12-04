@@ -1,7 +1,7 @@
 {
   "name": "phonenas-windows",
   "productName": "Phone NAS",
-  "version": "0.0.45",
+  "version": "0.0.65",
   "description": "Phone NAS for Windows - connect to your phone NAS, or use this PC as a NAS",
   "author": "Phone NAS",
   "main": "src/main.js",
