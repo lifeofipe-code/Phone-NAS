@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.keystore
+keystore.properties
+relay-worker/node_modules/
+relay-worker/.wrangler/

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' http: https: data: blob:; media-src 'self' http: https: blob: mediastream:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Phone NAS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Home: connect ============ -->
+<section id="home" class="screen">
+  <div class="home-wrap">
+    <div class="brand"><img src="icon.png" alt=""><div><h1>Phone NAS</h1><p>Your phone NAS, on this PC</p></div></div>
+    <div class="cards">
+      <button class="card big" id="btnScan"><span class="ic">📷</span><b>Scan the QR code</b><small>Hold the NAS phone's QR code up to this PC's camera</small></button>
+      <button class="card big" id="btnQrImage"><span class="ic">🖼️</span><b>Open a QR picture</b><small>A screenshot or photo of the NAS's QR code</small></button>
+    </div>
+    <button class="card big nascard" id="btnNasMode"><span class="ic">🖥️</span><b>Use this PC as a NAS</b>
+      <small>Share this PC's folders and big hard disks with your phones - with a Mirror (RAID 1) to keep files on two disks</small></button>
+    <div class="paste">
+      <input id="pasteLink" placeholder="…or paste the connection link (it contains #nas=)" spellcheck="false">
+      <button class="primary" id="btnPaste">Connect</button>
+    </div>
+    <h3 class="section">Saved NAS</h3>
+    <div id="savedList" class="saved"></div>
+    <p class="hint">Tip: on the NAS phone, open <b>NAS Mode</b> - the QR code is on that screen. Pictures, videos and folders
+      can also be dragged straight from Explorer into this window to upload them.</p>
+  </div>
+</section>
+
+<!-- ============ NAS mode: this PC is the NAS ============ -->
+<section id="nasmode" class="screen hidden">
+  <header class="topbar">
+    <button class="icon" id="nmBack" title="Back">←</button>
+    <div class="nasname"><b>NAS Mode - this PC</b><small id="nmSub">Off</small></div>
+    <div class="spacer"></div>
+    <button class="primary" id="nmPower">Turn on</button>
+  </header>
+  <div class="nm-wrap">
+    <div class="nm-col">
+      <div class="nm-card" id="nmConnect">
+        <h3>Connect a phone or computer</h3>
+        <p class="hint" id="nmConnHint">Turn the NAS on to show its QR code.</p>
+        <div class="nm-qrbox hidden" id="nmQrBox"><img id="nmQr" class="nm-qr" alt="QR code"><img class="nm-qrlogo" src="qr_logo.png" alt=""></div>
+        <div class="nm-row"><button id="nmCopyLink">Copy connection link</button><button id="nmCopyWeb">Copy browser address</button></div>
+        <p class="hint small" id="nmAddr"></p>
+      </div>
+      <div class="nm-card">
+        <h3>Shared folders and drives</h3>
+        <div id="nmShares"></div>
+        <div class="nm-row"><button class="primary" id="nmAddShare">＋ Add a folder or drive</button></div>
+        <p class="hint small">Phones see each one as a top-level folder. Tip: share a whole USB hard disk to give the NAS terabytes.</p>
+        <div id="nmDiskQuick" class="nm-quick"></div>
+      </div>
+      <div class="nm-card">
+        <h3>Mirror (RAID 1)</h3>
+        <div id="nmMirror"></div>
+      </div>
+    </div>
+    <div class="nm-col">
+      <div class="nm-card">
+        <h3>Sign-in</h3>
+        <div id="nmAccount"></div>
+      </div>
+      <div class="nm-card">
+        <h3>Settings</h3>
+        <label>NAS name</label>
+        <div class="nm-row"><input id="nmName" spellcheck="false"><button id="nmNameSave">Save</button></div>
+        <label class="nm-check"><input type="checkbox" id="nmAutostart"> Start the NAS when Windows starts (runs in the tray)</label>
+        <p class="hint small">While the NAS is on, the PC won't go to sleep, and closing this window keeps it running in the system tray.
+          The first time, Windows asks to allow Phone NAS through the firewall - choose <b>Private networks</b>.</p>
+      </div>
+      <div class="nm-card grow">
+        <h3>Activity</h3>
+        <div id="nmLog" class="nm-log"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="mirrorDlg" class="overlay hidden"><div class="dialog wide">
+  <h2>Set up a Mirror</h2>
+  <p class="hint">Every file put in <b>Mirror</b> is written to all the disks you tick. If one disk fails or is unplugged, the files are
+    still on the others; when it's back, Phone NAS copies over what it missed. Use two (or more) <b>different</b> disks - ideally the same size.
+    The usable space is that of the smallest disk.</p>
+  <div id="mirrorDisks"></div>
+  <div class="actions"><button id="mirrorCancel">Cancel</button><button class="primary" id="mirrorOk">Create mirror</button></div>
+</div></div>
+
+<!-- ============ Browser ============ -->
+<section id="browser" class="screen hidden">
+  <header class="topbar">
+    <button class="icon" id="btnDisconnect" title="Disconnect">⏏</button>
+    <div class="nasname"><b id="nasName">NAS</b><small id="nasSub"></small></div>
+    <div class="spacer"></div>
+    <button class="tb" id="btnGallery" title="Gallery - photos by folder">🖼️ Gallery</button>
+    <button class="tb" id="btnUpload" title="Upload files">⬆ Upload</button>
+    <button class="tb" id="btnUploadFolder" title="Upload folders">📁⬆ Folder</button>
+    <button class="tb" id="btnNewFolder" title="New folder">＋ Folder</button>
+    <button class="icon" id="btnRefresh" title="Refresh (F5)">⟳</button>
+    <button class="icon" id="btnSettings" title="Download location">⚙</button>
+  </header>
+  <div class="toolbar">
+    <button class="icon" id="btnUp" title="Up one folder (Backspace)">↑</button>
+    <nav id="crumbs" class="crumbs"></nav>
+    <div class="spacer"></div>
+    <input id="search" class="search" placeholder="Search this folder" spellcheck="false">
+    <select id="sort" title="Sort">
+      <option value="name">Name</option><option value="date">Date</option><option value="size">Size</option><option value="type">Type</option>
+    </select>
+    <button class="icon" id="btnDir" title="Ascending / descending">↑</button>
+    <button class="icon" id="btnView" title="Grid / list view">▦</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="main">
+    <div id="list" class="list" tabindex="0"></div>
+    <aside id="transfers" class="transfers hidden">
+      <div class="thead"><b>Transfers</b><div class="spacer"></div>
+        <button class="link" id="tOpenDir">Open folder</button><button class="link" id="tClear">Clear finished</button><button class="icon small" id="tClose">✕</button></div>
+      <div id="tList"></div>
+    </aside>
+  </div>
+  <footer id="pastebar" class="pastebar hidden">
+    <span id="pasteIcon">✂</span><div class="grow"><b id="pasteWhat"></b><small id="pasteHint"></small></div>
+    <button class="link" id="pasteCancel">Cancel</button><button class="primary" id="pasteHere">Paste here</button>
+  </footer>
+  <footer class="status"><span id="statusText"></span><div class="spacer"></div><button class="link" id="tToggle">Transfers</button></footer>
+  <div id="dropZone" class="dropzone hidden"><div>Drop to upload into <b id="dropWhere"></b></div></div>
+</section>
+
+<!-- ============ Gallery ============ -->
+<section id="gallery" class="screen hidden">
+  <header class="topbar">
+    <button class="icon" id="gBack" title="Back to files">←</button>
+    <div class="nasname"><b>Gallery</b><small id="gSub">Looking for photos…</small></div>
+    <div class="spacer"></div>
+    <input id="gSearch" class="search" placeholder="Search albums" spellcheck="false">
+    <select id="gSort"><option value="recent">Recent</option><option value="name">Name</option><option value="size">Most items</option></select>
+    <button class="icon" id="gRefresh" title="Rescan">⟳</button>
+  </header>
+  <div id="gProgress" class="progress hidden"><i></i></div>
+  <div id="albums" class="albums"></div>
+</section>
+
+<!-- ============ Overlays ============ -->
+<div id="connecting" class="overlay hidden"><div class="dialog"><h2 id="connTitle">Connecting…</h2><div class="spinner"></div><ul id="connSteps"></ul>
+  <div class="actions"><button id="connCancel">Close</button></div></div></div>
+
+<div id="scanner" class="overlay hidden"><div class="dialog wide"><h2>Scan the NAS QR code</h2>
+  <video id="cam" autoplay playsinline muted></video><canvas id="camCanvas" hidden></canvas>
+  <p class="hint" id="scanHint">Hold the phone's QR code in front of the camera.</p>
+  <div class="actions"><select id="camSelect"></select><div class="spacer"></div><button id="scanClose">Cancel</button></div></div></div>
+
+<div id="modal" class="overlay hidden"><div class="dialog" id="modalBox"></div></div>
+
+<div id="viewer" class="viewer hidden">
+  <div class="vtop"><button class="icon light" id="vClose">✕</button><div class="grow"><b id="vName"></b><small id="vCount"></small></div>
+    <button class="tb light" id="vDownload">⬇ Download</button><button class="tb light" id="vExternal">Open in…</button></div>
+  <div class="vstage" id="vStage"><img id="vImg" alt=""><video id="vVideo" controls></video>
+    <div id="vError" class="verror hidden"><p>Can't play this here.</p><button class="primary" id="vErrOpen">Play in VLC / other player</button></div></div>
+  <button class="vnav prev" id="vPrev">‹</button><button class="vnav next" id="vNext">›</button>
+</div>
+
+<div id="ctx" class="ctxmenu hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Secrets: never commit
+*.keystore
+*.jks
+keystore.properties
+local.properties
+.dev.vars
+.env
+
+# Builds and dependencies
+node_modules/
+dist/
+build/
+!windows/build/
+.gradle/
+.kotlin/
+.wrangler/
+*.apk
+*.aab
+*.exe
+*.appx
+*.msix
+*.blockmap
+*.bin
+*.log

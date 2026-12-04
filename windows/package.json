@@ -1,0 +1,64 @@
+{
+  "name": "phonenas-windows",
+  "productName": "Phone NAS",
+  "version": "0.0.45",
+  "description": "Phone NAS for Windows - connect to your phone NAS, or use this PC as a NAS",
+  "author": "Phone NAS",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable && node scripts/copy-out.js",
+    "dist:store": "set \"ELECTRON_BUILDER_WINDOWS_KITS_PATH=%INIT_CWD%\\build-tools\\windows-kit-x64\" && electron-builder --win appx && node scripts/copy-out.js"
+  },
+  "build": {
+    "appId": "app.phonenas.windows",
+    "productName": "Phone NAS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Phone NAS",
+      "artifactName": "PhoneNAS-Windows-Setup-v${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PhoneNAS-Windows-Portable-v${version}.${ext}"
+    },
+    "appx": {
+      "identityName": "CustomerServiceExecutive.29473357A3178",
+      "publisher": "CN=CAC44ADE-FCD7-4433-B138-75DBDE1A9424",
+      "publisherDisplayName": "DioXebec",
+      "applicationId": "PhoneNAS",
+      "displayName": "Phone NAS",
+      "backgroundColor": "#061B47",
+      "languages": ["en-US"],
+      "minVersion": "10.0.19041.0",
+      "maxVersionTested": "10.0.26100.0",
+      "customManifestPath": "appxmanifest.xml",
+      "addAutoLaunchExtension": false,
+      "artifactName": "PhoneNAS-Windows-Store-v${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.4.5",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "bonjour-service": "^1.3.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

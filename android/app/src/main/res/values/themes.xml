@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.PhoneNAS" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+    <color name="bg">#FF070C1C</color>
+    <color name="ic_bg">#FF061B47</color>
+</resources>
